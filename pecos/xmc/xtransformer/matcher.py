@@ -26,7 +26,7 @@ from pecos.utils import smat_util, torch_util
 from pecos.xmc import MLModel, MLProblem, PostProcessor
 from sklearn.preprocessing import normalize as sk_normalize
 from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
-from transformers import AdamW, AutoConfig, get_scheduler, BatchEncoding
+from transformers import AutoConfig, get_scheduler, BatchEncoding
 
 from .module import XMCLabelTensorizer, XMCTextTensorizer, XMCTextDataset
 from .network import ENCODER_CLASSES, HingeLoss, TransformerLinearXMCHead
@@ -1018,7 +1018,7 @@ class TransformerMatcher(pecos.BaseClass):
             },
         ]
 
-        optimizer = AdamW(
+        optimizer = torch.optim.AdamW(
             optimizer_grouped_parameters,
             lr=train_params.learning_rate,
             eps=train_params.adam_epsilon,
@@ -1039,10 +1039,11 @@ class TransformerMatcher(pecos.BaseClass):
             )
         else:
             # For the top matcher treat text_model as dense layer
-            emb_optimizer = AdamW(
+            emb_optimizer = torch.optim.AdamW(
                 sparse_parameters,
                 lr=train_params.learning_rate,
                 eps=train_params.adam_epsilon,
+                weight_decay=0.0,  # torch defaults to 0.01, transformers.AdamW used 0.0
             )
         emb_scheduler = get_scheduler(
             train_params.lr_schedule,
