@@ -17,7 +17,6 @@ import sentence_transformers as sent_trans
 import accelerate
 from accelerate import Accelerator
 from transformers import (
-	AdamW,
 	SchedulerType,
 	get_scheduler,
 	set_seed,
@@ -333,7 +332,7 @@ def main():
 			"weight_decay": 0.0,
 		},
 	]
-	optimizer = AdamW(optimizer_grouped_parameters, lr=args.learning_rate, eps=1e-8)
+	optimizer = torch.optim.AdamW(optimizer_grouped_parameters, lr=args.learning_rate, eps=1e-8)
 
 	# Prepare everything with our `accelerator`.
 	model, optimizer, train_dataloader, label_dataloader, reg_dataloader, instance_dataloader = accelerator.prepare(
